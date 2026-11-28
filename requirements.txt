@@ -1,0 +1,4 @@
+# Serverless API only (Vercel). Local dev uses pyproject.toml via uv.
+fastapi==0.165.0
+pandas==3.1.1
+numpy==2.5.5

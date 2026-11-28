@@ -1,0 +1,6 @@
+.venv
+data/raw
+data/*.parquet
+web/node_modules
+web/dist
+docs

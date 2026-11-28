@@ -1,0 +1,10 @@
+{
+  "buildCommand": "cd web && npm install && npm run build",
+  "outputDirectory": "web/dist",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{smc/**,build_data.py,data/xauusd_h1.csv,data/xauusd_m5.csv.gz,results/*_sweep.csv,results/*_cv.csv}"
+    }
+  },
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
+}
