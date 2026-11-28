@@ -25,7 +25,7 @@ class Params:
     min_fvg_atr: float = 0.2  # min FVG size as multiple of ATR(14)
     fvg_window: int = 12  # bars after the sweep to find an FVG
     fill_window: int = 48  # bars an FVG limit order stays open
-    stop_buffer_atr: float = 0.0  # extra stop distance beyond the sweep extreme, x ATR(14)
+    stop_buffer_atr: float = 6.0  # extra stop distance beyond the sweep extreme, x ATR(14)
     rr: float = 2.0
     spread: float = 0.30  # round-trip cost in price units
 
