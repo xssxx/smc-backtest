@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMC ในโค้ด นับยังไง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;600&family=Inter+Tight:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a trader's annotated chart book — calm, exact, every claim a number
+   IDEA: the marked-up candle chart a mentor hands you, with the measurements written on it
+   PICTURE: hand-drawn candle diagrams per concept/system with levels, gaps and zones labelled
+   COLOUR and TYPE: night desk — plum-black ground, white candles, rose for signals, dusk for zones; Inter Tight + IBM Plex Sans Thai
+   LAYOUT: hero diagram, ruled number table, then one band per system: steps beside its chart */
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#22152a;--ink:#f6eef8;--muted:#b9a8c4;--rose:#ff8fa3;--dusk:#8f7aa8;--rule:#3b2b45;--down:#7d6a8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai","Inter Tight",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:300 clamp(32px,5vw,52px)/1.1 "Inter Tight","IBM Plex Sans Thai",sans-serif;margin:0 0 14px;text-wrap:balance}
+h2{font:600 clamp(24px,3vw,32px)/1.2 "IBM Plex Sans Thai",sans-serif;margin:0 0 8px;text-wrap:balance}
+h3{font:600 18px/1.35 "IBM Plex Sans Thai",sans-serif;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{color:var(--muted);font-size:17px}
+.num{font-family:"Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg)}
+nav a{flex:none;color:var(--muted);text-decoration:none;padding:10px 14px;border-radius:8px;min-height:44px;display:flex;align-items:center}
+nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--panel);outline:2px solid var(--dusk)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+figure{margin:0}
+.chart{background:var(--panel);border-radius:14px;padding:10px}
+.chart svg{display:block;width:100%;height:auto}
+figcaption{color:var(--muted);font-size:14px;padding:8px 6px 2px}
+.hero{display:grid;gap:28px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px;margin-top:24px}
+.sys{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:20px}
+.sys>:last-child{order:-1}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+ol.steps{columns:2 340px;column-gap:40px}ol.steps li{break-inside:avoid}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 14px 44px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:1px solid var(--dusk);display:grid;place-items:center;font:500 14px "Inter Tight";color:var(--ink)}
+ol.steps b{font-weight:600}
+.k{color:var(--rose);font-weight:600}
+.res{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;color:var(--muted);font-size:15px}
+.res strong{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:14px}
+td.r,th.r{text-align:right}
+.neg{color:var(--rose)}
+.note{color:var(--muted);font-size:14px}
+ul.why{padding-left:20px;margin:8px 0 0}ul.why li{margin-bottom:8px}
+svg text{font-family:"IBM Plex Sans Thai","Inter Tight",sans-serif}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band"><div class="wrap hero">
+  <div>
+    <h1>SMC ในโค้ด: ทุกคำในตำราต้องกลายเป็นตัวเลข</h1>
+    <p class="lead">ตำราบอกว่า "ราคาเบรก", "มี gap", "equal highs" แต่ backtest ต้องตอบ ใช่/ไม่ใช่ ทุกแท่งเทียน หน้านี้แสดงว่าระบบนับแต่ละอย่าง <b>ยังไง</b> และ <b>เป๊ะแค่ไหน</b> ด้วยค่า default ที่โค้ดใช้อยู่ตอนนี้ (XAUUSD, ราคาตัวอย่างปี 2025 ≈ <span class="num">$3,345</span>)</p>
+  </div>
+  <figure class="chart"><div id="c-structure"></div>
+    <figcaption>โครงสร้าง SMC (System 1, 2): BOS นับเมื่อ <b>ปิด</b> เลย leg high ที่ "ยืนยันแล้ว" เท่านั้น — ยืนยันด้วยการกวาด IDM หรือย่อเกิน 50% ของ leg. CHoCH นับเฉพาะปิดหลุด true swing</figcaption></figure>
+</div></header>
+
+<nav class="scroll" aria-label="หัวข้อ">
+  <a href="#basics">หลักการนับ</a><a href="#numbers">ตารางตัวเลข</a><a href="#s1">System 1</a><a href="#s2">System 2</a><a href="#s3">System 3</a><a href="#s4">System 4</a><a href="#results">ผลลัพธ์</a><a href="#choices">สิ่งที่เราเลือกเอง</a>
+</nav>
+
+<section class="band" id="basics"><div class="wrap">
+  <h2>หลักการนับพื้นฐาน</h2>
+  <p class="lead">ขนาดทุกอย่างวัดเทียบกับ ATR(14) ของ timeframe นั้น ไม่ใช่เป็นดอลลาร์ตายตัว เพราะทองปี 2020 กับ 2025 แกว่งต่างกันเกือบ 2 เท่า</p>
+  <div class="grid2">
+    <figure class="chart"><div id="c-bos"></div>
+      <figcaption><b>BOS / CHoCH / MSS:</b> ต้องมี <b>ราคาปิด</b> เลยระดับ แค่ไส้ทะลุไม่นับ (ไส้ทะลุแล้วปิดกลับ = sweep / กวาด liquidity)</figcaption></figure>
+    <figure class="chart"><div id="c-fvg"></div>
+      <figcaption><b>FVG:</b> low แท่ง 3 − high แท่ง 1 ≥ <span class="num">0.2 × ATR</span> (ขาลงกลับด้าน). ช่องว่างที่เล็กกว่านี้ถือว่าไม่ใช่ FVG</figcaption></figure>
+  </div>
+  <div class="grid2">
+    <div>
+      <h3>Swing (จุดกลับตัว) นับยังไง</h3>
+      <p><b>Pivot n แท่ง:</b> high ที่สูงกว่าทุกแท่ง n แท่งซ้ายและ n แท่งขวา — รู้ได้ก็ต่อเมื่อแท่งขวาปิดครบแล้ว (ไม่มองอนาคต). System 1 ใช้ n = 3 สำหรับ equal highs/lows, 5M ใช้ n = 3, กรอบ 1H ของ System 3 ใช้ n = 5</p>
+      <p><b>True swing (SMC engine):</b> จุดต่ำสุด (ขาขึ้น) ระหว่าง swing ที่ถูกเบรกกับแท่งที่ BOS — ไม่ต้องเป็น pivot</p>
+      <p><b>IDM:</b> pullback แรกหลัง BOS = แท่งที่ low ต่ำกว่าแท่งก่อนหน้าและแท่งถัดไป (fractal 1 แท่ง). <span class="k">smc</span> ใช้ IDM แรกเสมอ, <span class="k">smc_fast</span> ย้าย IDM ไป pullback ล่าสุดเมื่อทำ high ใหม่</p>
+    </div>
+    <div>
+      <h3>ATR(14) ของทองคำ (มัธยฐาน)</h3>
+      <table><thead><tr><th>Timeframe</th><th class="r">2020 (ทอง ≈ $1,774)</th><th class="r">2025 (ทอง ≈ $3,345)</th></tr></thead>
+      <tbody id="atr"></tbody></table>
+      <p class="note" style="margin-top:8px">ตัวอย่าง: FVG ขั้นต่ำ 0.2×ATR บน 15M ปี 2025 ≈ <span class="num">$0.98</span>, ปี 2020 ≈ <span class="num">$0.50</span></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="numbers" style="background:var(--panel)"><div class="wrap">
+  <h2>ตารางตัวเลขทั้งหมด (ค่า default)</h2>
+  <p class="lead">คอลัมน์ขวาแปลงเป็นดอลลาร์ด้วย ATR มัธยฐานปี 2025 เพื่อให้เห็นภาพ — ในโค้ดคำนวณใหม่ทุกแท่ง</p>
+  <table class="stack"><thead><tr><th>แนวคิด</th><th>ตำราพูดว่า</th><th>โค้ดนับเมื่อ</th><th>≈ ดอลลาร์ (2025)</th><th>ใช้ใน</th></tr></thead><tbody id="rules"></tbody></table>
+</div></section>
+
+<section class="band" id="s1"><div class="wrap">
+  <h2>System 1 · Equal lows/highs ถูกกวาด → FVG</h2>
+  <p class="lead">timeframe เดียว (default 15M). ตัวอย่างฝั่ง long; short กลับด้านทั้งหมด</p>
+  <div class="sys">
+    <ol class="steps" id="st1"></ol>
+    <figure class="chart"><div id="c-s1"></div><figcaption>Low 2 จุดห่างกันไม่เกิน 0.1% = pool → แท่งที่ไส้หลุด pool แต่ปิดกลับขึ้นมา = sweep → FVG ขาขึ้นภายใน 12 แท่ง → limit ที่ขอบบน FVG</figcaption></figure>
+  </div>
+  <div class="res" id="r1"></div>
+</div></section>
+
+<section class="band" id="s2" style="background:var(--panel)"><div class="wrap">
+  <h2>System 2 · 1H POI → ยืนยันบน 5M</h2>
+  <p class="lead">หา "พื้นที่น่าสนใจ" (POI) บน 1H แล้วรอสัญญาณกลับตัวบน 5M เมื่อราคามาแตะ</p>
+  <div class="sys">
+    <ol class="steps" id="st2"></ol>
+    <div class="pair">
+      <figure class="chart" style="background:var(--bg)"><div id="c-s2a"></div><figcaption>1H: FVG ขาขึ้นที่อยู่ใต้ 50% ของ range (discount) = POI</figcaption></figure>
+      <figure class="chart" style="background:var(--bg)"><div id="c-s2b"></div><figcaption>5M หลังแตะ POI: sweep swing low → ปิดเหนือ swing high (MSS) → FVG 5M → limit</figcaption></figure>
+    </div>
+  </div>
+  <div class="res" id="r2"></div>
+</div></section>
+
+<section class="band" id="s3"><div class="wrap">
+  <h2>System 3 · กรอบ 1H ถูกกวาด → 5M FVG</h2>
+  <p class="lead">หากรอบ sideway บน 1H แล้วเทรดกลับเข้ากรอบเมื่อมีการกวาดขอบ</p>
+  <div class="sys">
+    <ol class="steps" id="st3"></ol>
+    <figure class="chart"><div id="c-s3"></div><figcaption>กรอบ = swing high/low (pivot 5 แท่ง) สูง 2–8×ATR 1H, ปิดในกรอบ ≥ 8 แท่ง → แท่ง 1H ไส้หลุดขอบล่างแต่ปิดกลับเข้ากรอบ → ไปหา MSS + FVG บน 5M</figcaption></figure>
+  </div>
+  <div class="res" id="r3"></div>
+</div></section>
+
+<section class="band" id="s4" style="background:var(--panel)"><div class="wrap">
+  <h2>System 4 · LudoGH68 structure + FVG</h2>
+  <p class="lead">โครงสร้างและ FVG พอร์ตตรงจาก indicator ของ TradingView; กฎเข้าเทรด (fib zone) เป็นของเราเพราะ indicator ไม่ได้เทรด</p>
+  <div class="sys">
+    <ol class="steps" id="st4"></ol>
+    <figure class="chart" style="background:var(--bg)"><div id="c-s4"></div><figcaption>BOS → structure low/high → zone fib 0.618–0.786 → FVG ที่ยังไม่ถูกเติมในโซน → limit ที่ขอบบน, stop ใต้ structure low, TP ที่ structure high</figcaption></figure>
+  </div>
+  <div class="res" id="r4"></div>
+</div></section>
+
+<section class="band" id="results"><div class="wrap">
+  <h2>ผลลัพธ์ล่าสุด (ค่า default, 2020–2026, หัก spread $0.30)</h2>
+  <table class="stack"><thead><tr><th>ระบบ</th><th class="r">เทรด</th><th class="r">Win rate</th><th class="r">เฉลี่ย R/เทรด</th><th class="r">รวม R</th><th>หมายเหตุ</th></tr></thead><tbody id="res"></tbody></table>
+  <p class="note" style="margin-top:10px">1R = ระยะ entry ถึง stop. ข้อมูล ก.พ.–ก.ค. 2023 มีช่วงขาดหายราว 717 ชั่วโมง</p>
+</div></section>
+
+<section class="band" id="choices" style="background:var(--panel)"><div class="wrap">
+  <h2>สิ่งที่ตำราไม่ได้บอก — เราต้องเลือกเอง</h2>
+  <div class="grid2" style="margin-top:8px">
+    <ul class="why">
+      <li><b>ปิด vs ไส้:</b> BOS/CHoCH/MSS ใช้ราคาปิดทั้งหมด; sweep ใช้ไส้ที่ทะลุแล้วปิดกลับ (ทะลุเท่าไหร่ก็นับ แม้ 1 เซนต์)</li>
+      <li><b>ขนาดเทียบ ATR:</b> FVG, กรอบ, stop buffer วัดเป็นเท่าของ ATR(14) ไม่ใช่ pip ตายตัว</li>
+      <li><b>เวลาหมดอายุ:</b> ทุกขั้นมีหน้าต่างเวลา เช่น FVG ต้องเกิดภายใน 12 แท่งหลัง sweep, limit รอได้ 48 แท่ง — ตำราไม่ได้ระบุ</li>
+      <li><b>Equilibrium:</b> 50% ของ range จาก true swing ถึง leg extreme; ใช้ "จุดกึ่งกลาง FVG" เป็นตัวตัดสินว่าอยู่ premium หรือ discount</li>
+    </ul>
+    <ul class="why">
+      <li><b>ในแท่งเดียวแตะทั้ง stop และ TP:</b> ถือว่าโดน stop ก่อน (มองแง่ร้าย)</li>
+      <li><b>Target:</b> 2R ของระยะ stop (System 3 ใช้ขอบกรอบฝั่งตรงข้ามถ้าไกลกว่า, System 4 ใช้ structure high)</li>
+      <li><b>ต้นทุน:</b> spread + ค่าคอม $0.30 ต่อรอบ — สำคัญมากเมื่อ stop เล็ก (System 4 stop มัธยฐานแค่ $5)</li>
+      <li><b>ทุกค่าปรับได้:</b> ปุ่ม Parameters บน dashboard; Optimizer ลองหลายพันชุดแล้ววัดแบบ walk-forward</li>
+    </ul>
+  </div>
+</div></section>
+
+<script>
+{
+const W=640,H=300,PL=10,PR=10,PT=18,PB=18;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C={ink:'#f6eef8',muted:'#b9a8c4',rose:'#ff8fa3',dusk:'#8f7aa8',down:'#7d6a8a',bg:'#1a0f1f'};
+function chart(id,{c,lo,hi,m=[],label}){
+  const n=c.length,slot=(W-PL-PR)/n,X=i=>PL+slot*(i+.5),Y=p=>PT+(hi-p)/(hi-lo)*(H-PT-PB),bw=slot*.56;
+  const txt=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||13}" text-anchor="${o.a||'start'}" fill="${o.col||C.ink}" stroke="${C.bg}" stroke-width="4" paint-order="stroke" font-weight="${o.b?600:400}">${esc(t)}</text>`;
+  let s='';
+  for(const k of m.filter(k=>k.t==='box')){
+    const x1=X(k.x1)-slot/2,x2=X(k.x2)+slot/2;
+    s+=`<rect x="${x1}" y="${Y(k.y2)}" width="${x2-x1}" height="${Y(k.y1)-Y(k.y2)}" fill="${k.col||C.dusk}" fill-opacity="${k.op??.3}" stroke="${k.col||C.dusk}" stroke-opacity=".8"/>`;
+  }
+  c.forEach(([o,h,l,cl],i)=>{
+    const up=cl>=o,x=X(i),top=Y(Math.max(o,cl)),bot=Y(Math.min(o,cl));
+    s+=`<line x1="${x}" x2="${x}" y1="${Y(h)}" y2="${Y(l)}" stroke="${up?C.ink:C.down}" stroke-width="1.5"/>`;
+    s+=`<rect x="${x-bw/2}" y="${top}" width="${bw}" height="${Math.max(bot-top,1.5)}" rx="1.5" fill="${up?C.bg:C.down}" stroke="${up?C.ink:C.down}" stroke-width="1.5"/>`;
+  });
+  for(const k of m){
+    const col=k.col||C.ink;
+    if(k.t==='h'){
+      const x1=k.x1==null?PL:X(k.x1),x2=k.x2==null?W-PR:X(k.x2);
+      s+=`<line x1="${x1}" x2="${x2}" y1="${Y(k.y)}" y2="${Y(k.y)}" stroke="${col}" stroke-width="${k.w||1.5}" ${k.dash?'stroke-dasharray="5 4"':''}/>`;
+      if(k.label)s+=txt(k.lx!=null?X(k.lx):(k.a==='end'?x2:x1+4),Y(k.y)+(k.dy??-7),k.label,{a:k.a,col,b:k.b});
+    }else if(k.t==='box'&&k.label){
+      s+=txt(k.lx!=null?X(k.lx):X(k.x2)+slot/2+6,(Y(k.y1)+Y(k.y2))/2+(k.dy??4),k.label,{a:k.a,col:k.lc||C.ink,b:k.b});
+    }else if(k.t==='pt'){
+      s+=`<circle cx="${X(k.x)}" cy="${Y(k.y)}" r="5" fill="${col}" stroke="${C.bg}" stroke-width="2"/>`;
+      if(k.label)s+=txt(X(k.x)+(k.dx??0),Y(k.y)+(k.dy??-12),k.label,{a:k.a||'middle',col,b:k.b});
+    }else if(k.t==='tag'){
+      s+=txt(X(k.x),Y(k.y),k.label,{a:k.a||'middle',col,b:k.b,fs:k.fs});
+    }
+  }
+  document.getElementById(id).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${s}</svg>`;
+}
+
+chart('c-structure',{lo:91,hi:114,label:'ขาขึ้น: true swing low 94, leg high 108, IDM 103 ถูกกวาดแล้วปิดเหนือ 108 จึงเป็น BOS',c:[
+ [100,101,98,99],[99,99.5,96,97],[97,98,94,97.5],[97.5,101,97,100.5],[100.5,105,100,104.5],[104.5,108,104,107.5],[107.5,108,105,105.5],
+ [105.5,106,103,103.5],[103.5,106,103.5,105.5],[105.5,107,102,102.5],[102.5,105,102,104.5],[104.5,109.5,104,109],[109,111,108.5,110.5],[110.5,112,109.5,111.5]],
+ m:[{t:'h',y:94,x1:2,dash:1,col:C.rose,label:'True swing low 94 — ปิดต่ำกว่านี้ = CHoCH ↓',dy:16},
+  {t:'h',y:101,x1:2,x2:11,dash:1,col:C.muted,label:'50% ของ leg (101)',lx:2.3,dy:-6},
+  {t:'h',y:108,x1:5,x2:11,col:C.rose,w:2,label:'BOS ↑ ปิด 109 > 108',lx:6,dy:-8,b:1},
+  {t:'h',y:103,x1:7,x2:9,dash:1,col:C.dusk,label:'IDM 103',lx:7,dy:20},
+  {t:'pt',x:5,y:108,col:C.ink,label:'leg high',dy:-12},
+  {t:'pt',x:9,y:102,col:C.dusk,label:'กวาด IDM → ยืนยัน',dy:36},
+  {t:'pt',x:9,y:102,col:C.dusk},
+  {t:'tag',x:10.55,y:102.2,label:'true swing ใหม่ = 102',col:C.muted,a:'start'}]});
+
+chart('c-bos',{lo:100.5,hi:114.5,label:'แท่งที่ไส้ทะลุ 110 แต่ปิด 109 ไม่นับ; แท่งที่ปิด 112 นับเป็น BOS',c:[
+ [104,107,103,106],[106,110,105,108],[108,108.5,104,105],[105,106,102.5,103.5],[103.5,108,103,107.5],[107.5,112,106.5,109],[109,109.5,106,107],[107,112.5,106.5,112]],
+ m:[{t:'h',y:110,x1:1,col:C.ink,dash:1,label:'swing high 110',lx:1.6,dy:-8},
+  {t:'pt',x:5,y:112,col:C.muted,label:'ไส้ทะลุ ปิด 109 → ไม่นับ (sweep)',dy:-12,a:'end',dx:6},
+  {t:'pt',x:7,y:112,col:C.rose,label:'ปิด 112 → BOS',dy:-12,a:'end',dx:8,b:1}]});
+
+chart('c-fvg',{lo:97,hi:119,label:'FVG ระหว่าง high แท่ง 1 (104) และ low แท่ง 3 (108)',c:[
+ [101,102,99.5,100.5],[100.5,104,99.8,103],[103,114,102.5,113],[113,116,108,115],[115,117,112,113.5],[113.5,115,110.5,111]],
+ m:[{t:'box',x1:1,x2:5,y1:104,y2:108,label:'FVG 104–108',lx:3.45,dy:5,b:1},
+  {t:'pt',x:1,y:104,col:C.ink,label:'แท่ง 1: high 104',dy:-10,a:'end',dx:-8},
+  {t:'pt',x:3,y:108,col:C.ink,label:'แท่ง 3: low 108',dy:-4,a:'start',dx:14},
+  {t:'tag',x:2,y:117.6,label:'gap 4 ≥ 0.2×ATR ✓',col:C.rose,b:1}]});
+
+chart('c-s1',{lo:98.5,hi:112,label:'equal lows 102 / 102.1, sweep ถึง 100.5 ปิด 103.8, FVG 104.5–106.5, เข้า 106.5 stop 100.5',c:[
+ [108,109,105,105.5],[105.5,106,102,103],[103,107,102.5,106.5],[106.5,108,105,107.5],[107.5,108,104,104.5],[104.5,105,102.1,103.5],[103.5,107,103,106.5],
+ [106.5,107,100.5,103.8],[103.8,104.5,103,104],[104,109,103.8,108.5],[108.5,110,106.5,109.5],[109.5,110.5,108,108.5],[108.5,109,106.4,107]],
+ m:[{t:'h',y:102,x1:1,x2:7,col:C.dusk,dash:1,label:'equal lows (ห่าง ≤ 0.1%)',lx:1.3,dy:22},
+  {t:'pt',x:1,y:102,col:C.dusk},{t:'pt',x:5,y:102.1,col:C.dusk},
+  {t:'pt',x:7,y:100.5,col:C.rose,label:'sweep: ไส้ 100.5, ปิด 103.8',dy:22,a:'start',dx:-12,b:1},
+  {t:'box',x1:8,x2:12,y1:104.5,y2:106.5},
+  {t:'h',y:106.5,x1:10,x2:12.5,col:C.ink,w:2,label:'FVG · entry (limit)',a:'end',dy:16},
+  {t:'h',y:100.5,x1:7,col:C.muted,dash:1,label:'stop = low ต่ำสุดหลัง sweep (+ buffer)',a:'end',dy:-7}]});
+
+chart('c-s2a',{lo:97,hi:114,label:'1H: FVG 101.5–103 อยู่ใต้ equilibrium 105.75 เป็น POI',c:[
+ [100,101,99,100.5],[100.5,101.5,99.5,101],[101,106,100.8,105.5],[105.5,109,103,108.5],[108.5,112,108,111.5],[111.5,112.5,108,108.5],[108.5,109,104,104.5],[104.5,105,102.6,103.2]],
+ m:[{t:'box',x1:1,x2:7,y1:101.5,y2:103,label:'POI (FVG 1H)',lx:2.25,dy:24,lc:C.ink},
+  {t:'h',y:105.75,x1:0,dash:1,col:C.muted,label:'50%',lx:0.1,dy:-7},
+  {t:'pt',x:0,y:99,col:C.ink,label:'true swing low',dy:16,a:'start',dx:-4},
+  {t:'pt',x:5,y:112.5,col:C.ink,label:'leg high',dy:-12},
+  {t:'pt',x:7,y:102.6,col:C.rose,label:'แตะ POI',a:'end',dx:-10,dy:4,b:1}]});
+
+chart('c-s2b',{lo:100,hi:106.2,label:'5M: sweep 101.6, MSS ปิด 104.6 > 103.8, FVG 103.6–104.2',c:[
+ [103.4,103.6,102.5,103],[103,103.8,101.6,102],[102,103.3,101.8,103],[103,103.2,102.2,102.6],[102.6,102.9,100.8,102.3],[102.3,103.6,102.1,103.4],[103.4,104.8,103.2,104.6],[104.6,105.5,104.2,105.2],[105.2,105.4,104.1,104.4]],
+ m:[{t:'h',y:101.6,x1:1,x2:4,col:C.dusk,dash:1,label:'5M swing low',lx:1.5,dy:-6},
+  {t:'pt',x:4,y:100.8,col:C.rose,label:'sweep',dy:18,b:1},
+  {t:'h',y:103.8,x1:1,x2:6,col:C.rose,w:2,label:'MSS ↑',lx:3,dy:-7,b:1},
+  {t:'box',x1:5,x2:8,y1:103.6,y2:104.2},{t:'tag',x:7.5,y:103.78,label:'FVG',fs:12},
+  {t:'h',y:100.8,x1:4,col:C.muted,dash:1,label:'stop',a:'end',dy:-6}]});
+
+chart('c-s3',{lo:96.5,hi:111.5,label:'กรอบ 100–110, แท่งที่ไส้ลง 98.5 แล้วปิด 101 เป็น sweep ขอบล่าง',c:[
+ [105,110,104,106],[106,107,103,103.5],[103.5,104,100,101],[101,105,100.8,104.5],[104.5,108,104,107],[107,109.2,105,105.5],[105.5,106,101.5,102],[102,104.5,101,104],[104,107.5,103.5,106.5],[106.5,107,102,102.5],[102.5,103,98.5,101],[101,104,100.5,103.5]],
+ m:[{t:'box',x1:0,x2:9,y1:100,y2:110,col:C.dusk,op:.12},
+  {t:'h',y:110,x1:0,col:C.ink,dash:1,label:'ขอบบน 110 = target',a:'end',dy:-7},
+  {t:'h',y:100,x1:0,col:C.ink,dash:1,label:'ขอบล่าง 100',lx:3.3,dy:16},
+  {t:'tag',x:5,y:111,label:'กรอบสูง 2–8×ATR 1H, ปิดในกรอบ ≥ 8 แท่ง',col:C.muted},
+  {t:'pt',x:10,y:98.5,col:C.rose,label:'ไส้ 98.5 ปิด 101 → sweep',dy:18,a:'end',dx:10,b:1}]});
+
+chart('c-s4',{lo:98.5,hi:114,label:'structure low 100 high 112, fib zone 102.57–104.58, FVG 103–104.3, เข้า 104.3',c:[
+ [104,105,102,102.5],[102.5,103,100.5,101],[101,101.5,100,101.2],[101.2,103,100.8,102.8],[102.8,106,102.6,105.8],[105.8,108,104.3,107.6],[107.6,110,107,109.5],[109.5,112,109,111],[111,111.5,108,108.5],[108.5,109,105.5,106],[106,106.5,104.1,105]],
+ m:[{t:'box',x1:2,x2:10,y1:102.57,y2:104.58,col:C.rose,op:.12,label:'fib 0.618–0.786',lx:9.4,a:'end',dy:20,lc:C.rose},
+  {t:'box',x1:3,x2:10,y1:103,y2:104.3},
+  {t:'h',y:105,x1:0,x2:4,col:C.rose,w:2,label:'BOS ↑',lx:0.6,dy:-8,b:1},
+  {t:'h',y:112,x1:7,col:C.ink,dash:1,label:'structure high = TP',a:'end',dy:-7},
+  {t:'h',y:100,x1:2,col:C.muted,dash:1,label:'structure low = stop',a:'end',dy:16},
+  {t:'h',y:106,x1:2,x2:10,col:C.muted,dash:1,label:'fib 0.5',lx:2.1,dy:-5},
+  {t:'tag',x:4.7,y:103.35,label:'FVG',fs:12},
+  {t:'pt',x:10,y:104.3,col:C.ink,label:'limit 104.3',dy:-14,a:'end',dx:6}]});
+
+const atr=[['5M','1.40','2.69'],['15M','2.51','4.88'],['1H','5.40','10.09']];
+document.getElementById('atr').innerHTML=atr.map(r=>`<tr><td>${r[0]}</td><td class="r num">$${r[1]}</td><td class="r num">$${r[2]}</td></tr>`).join('');
+
+const rules=[
+ ['BOS','ราคาเบรก high/low','ราคาปิด > swing high ที่ยืนยันแล้ว (ไส้ไม่นับ)','—','S1, S2'],
+ ['ยืนยัน leg','high ใหม่ต้องมี IDM','กวาด IDM (pullback แรก) หรือ ย่อ > 50% ของ leg','—','S1, S2'],
+ ['CHoCH','โครงสร้างเปลี่ยน','ราคาปิดหลุด true swing เท่านั้น (S4: ปิดหลุด structure low/high)','—','S1, S2, S4'],
+ ['Swing / pivot','จุดกลับตัว','สูง/ต่ำสุดใน n แท่งซ้าย-ขวา (n = 3 หรือ 5)','15M: 45 นาทีต่อข้าง','S1, S2, S3'],
+ ['Equal highs/lows','ยอดเท่ากัน','2 pivot ห่างกัน ≤ 0.1% ของราคา, อายุ ≤ 200 แท่ง','≤ $3.35','S1'],
+ ['Sweep','กวาด liquidity','ไส้ทะลุระดับ แล้ว<b>ปิดกลับ</b>ฝั่งเดิม (ทะลุเท่าไหร่ก็ได้)','> $0','S1, S2, S3'],
+ ['FVG','ช่องว่างราคา 3 แท่ง','low แท่ง 3 − high แท่ง 1 ≥ 0.2×ATR','15M $0.98 · 5M $0.54','S1, S2 (5M), S3'],
+ ['FVG POI 1H','FVG ใน discount','≥ 0.3×ATR 1H, กึ่งกลาง FVG ต่ำกว่า 50%, อายุ ≤ 72 ชม.','≥ $3.03','S2'],
+ ['Premium/Discount','ซื้อถูก ขายแพง','กึ่งกลาง FVG อยู่ใต้ 50% ของ true swing → leg extreme','—','S1, S2'],
+ ['MSS 5M','โครงสร้างย่อยกลับตัว','ปิดเลย pivot 3 แท่งล่าสุดบน 5M ภายใน 36–48 แท่ง','—','S2, S3'],
+ ['กรอบ 1H','sideway range','pivot 5 แท่ง, สูง 2–8×ATR, ปิดในกรอบ ≥ 8 แท่ง','$20–$81','S3'],
+ ['Fib zone','OTE / golden zone','FVG entry อยู่ที่ retracement 0.618–0.786 ของ structure','—','S4'],
+ ['Entry','เข้าที่ FVG','limit ที่ขอบ FVG ด้านใกล้, รอ ≤ 48 แท่ง (S1) / 36 แท่ง (5M)','15M: 12 ชม.','ทุกระบบ'],
+ ['Stop','ใต้ sweep','จุดสุดของ sweep (+ buffer 0×ATR default)','buffer 1×ATR = $4.88','ทุกระบบ'],
+ ['Target','RR','2R (S3: ขอบกรอบถ้าไกลกว่า, S4: structure high)','—','ทุกระบบ'],
+];
+document.getElementById('rules').innerHTML=rules.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+
+const steps={
+ st1:['<b>เทรนด์</b> จาก SMC structure (BOS/CHoCH ด้วยราคาปิด) — ขาขึ้นหา long เท่านั้น',
+  '<b>Pool:</b> pivot low 3 แท่ง 2 จุดห่างกัน <span class="k">≤ 0.1%</span>, ยังไม่ถูกแตะ, อายุ ≤ 200 แท่ง',
+  '<b>Sweep:</b> แท่งที่ low &lt; pool &lt; close',
+  '<b>FVG ขาขึ้น</b> ≥ <span class="k">0.2×ATR</span> ภายใน <span class="k">12 แท่ง</span> หลัง sweep, กึ่งกลางอยู่ใน discount (&lt; 50%)',
+  '<b>Limit</b> ที่ขอบบน FVG รอ ≤ <span class="k">48 แท่ง</span>; ยกเลิกถ้าปิดหลุดขอบล่าง FVG',
+  '<b>Stop</b> low ต่ำสุดตั้งแต่ sweep, <b>TP</b> <span class="k">2R</span>; ปิดก่อนถ้า BOS สวนทาง'],
+ st2:['<b>1H structure</b> (smc_fast) ให้ทิศทาง',
+  '<b>POI:</b> FVG 1H ≥ <span class="k">0.3×ATR</span> ทิศเดียวกับเทรนด์, กึ่งกลางอยู่ discount, อายุ ≤ <span class="k">72 ชม.</span>',
+  '<b>แตะ POI</b> บน 5M → เริ่มนับ',
+  '<b>5M sweep</b> pivot 3 แท่ง ภายใน <span class="k">36 แท่ง</span> (3 ชม.)',
+  '<b>5M MSS:</b> ปิดเลย 5M swing high ภายใน <span class="k">36 แท่ง</span>',
+  '<b>5M FVG</b> ≥ <span class="k">0.2×ATR 5M</span> ภายใน 12 แท่ง → limit รอ 36 แท่ง, stop ใต้ sweep, TP 2R'],
+ st3:['<b>กรอบ 1H:</b> swing high/low ล่าสุด (pivot <span class="k">5</span> แท่ง)',
+  '<b>กรอบใช้ได้</b> เมื่อสูง <span class="k">2–8×ATR 1H</span> และทุกแท่งปิดในกรอบ ≥ <span class="k">8 แท่ง</span>',
+  '<b>Sweep 1H:</b> ไส้หลุดขอบล่างแต่ปิดกลับในกรอบ → long (ขอบบน → short)',
+  '<b>5M MSS</b> ภายใน <span class="k">48 แท่ง</span> (4 ชม.)',
+  '<b>5M FVG</b> ≥ 0.2×ATR → limit, stop ใต้ไส้ 1H ที่กวาด',
+  '<b>TP</b> ขอบกรอบฝั่งตรงข้ามถ้าไกลกว่า 2R; ออกก่อนถ้า 5M MSS สวน'],
+ st4:['<b>Structure</b> แบบ indicator: เบรกด้วยราคาปิด โดย 3 แท่งก่อนหน้าต้องยังไม่ปิดเลย (ยกเว้นต่อเทรนด์)',
+  '<b>หลัง BOS ขึ้น:</b> structure high = แท่งที่เบรก, structure low = swing low ล่าสุดใน <span class="k">10 แท่ง</span>',
+  '<b>FVG</b> ทุกขนาด (&gt; $0), จำแค่ <span class="k">6 อันล่าสุด</span>, ถูกลบเมื่อราคาเติมเต็ม',
+  '<b>เลือก FVG</b> ที่ยังไม่ถูกแตะ และขอบบนอยู่ที่ retracement <span class="k">0.618–0.786</span>',
+  '<b>Limit</b> ที่ขอบบน FVG, stop ใต้ structure low, TP structure high (RR ธรรมชาติ ≈ 1.6–3.7)',
+  '<b>ออกก่อน</b> ถ้า indicator ขึ้น CHoCH สวนทาง'],
+};
+for(const k in steps)document.getElementById(k).innerHTML=steps[k].map(s=>`<li>${s}</li>`).join('');
+
+const res=[
+ ['System 1','15M smc',101,'35.6%','−0.02','−2.1','ชุดที่ optimize แล้ว (smc_fast, pool 5, buffer 1×ATR, RR 3): ≈ +0.20R/เทรด บวกทุกปี แต่ยังไม่มีนัยสำคัญทางสถิติ'],
+ ['System 2','1H + 5M',64,'31.2%','−0.17','−10.7','สัญญาณน้อย ส่วนใหญ่ตกที่ขั้น 5M MSS'],
+ ['System 3','1H + 5M',399,'31.3%','−0.04','−15.6','filter ช่วง NY ช่วยได้นิดหน่อย แต่ยังไม่กำไร'],
+ ['System 4','15M LudoGH68',1140,'29.3%','−0.13','−151.0','ติดลบแม้ไม่คิด spread (−0.05R); optimizer 192 ชุดไม่มีชุดไหนบวก'],
+];
+document.getElementById('res').innerHTML=res.map(r=>`<tr><td><b>${r[0]}</b><div class="note">${r[1]}</div></td><td class="r num">${r[2]}</td><td class="r num">${r[3]}</td><td class="r num neg">${r[4]}</td><td class="r num neg">${r[5]}</td><td class="note">${r[6]}</td></tr>`).join('');
+[1,2,3,4].forEach(i=>{const r=res[i-1];document.getElementById('r'+i).innerHTML=`<span>ผล default: <strong class="num">${r[2]} เทรด</strong></span><span>win <strong class="num">${r[3]}</strong></span><span>เฉลี่ย <strong class="num neg">${r[4]}R</strong></span><span>รวม <strong class="num neg">${r[5]}R</strong></span>`});
+}
+</script>
+</body>
+</html>
