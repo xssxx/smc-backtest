@@ -11,6 +11,7 @@ NAME = "System 1 · Equal-level sweep + FVG"
 DESCRIPTION = "Single timeframe (15M by default): equal highs/lows sweep, then FVG retest, filtered by SMC trend and premium/discount."
 TIMEFRAMES = ("h1", "m15", "m5")
 TF_LABEL = {"h1": "1H", "m15": "15M", "m5": "5M"}
+BARS_PER_DAY = {"h1": 24, "m15": 96, "m5": 288}
 CHART_TF = "m15"
 
 
@@ -25,7 +26,8 @@ class Params:
     min_fvg_atr: float = 0.2  # min FVG size as multiple of ATR(14)
     fvg_window: int = 12  # bars after the sweep to find an FVG
     fill_window: int = 48  # bars an FVG limit order stays open
-    stop_buffer_atr: float = 6.0  # extra stop distance beyond the sweep extreme, x ATR(14)
+    max_swing_days: float = 5.0  # SMC structure resets when its true swing is older than this; 0 = never
+    stop_buffer_atr: float = 1.0  # extra stop distance beyond the sweep extreme, x ATR(14)
     rr: float = 2.0
     spread: float = 0.30  # round-trip cost in price units
 
@@ -42,6 +44,7 @@ HELP = {
     "min_fvg_atr": "Smallest FVG accepted, as a multiple of ATR(14)",
     "fvg_window": "Bars after the sweep to find an FVG",
     "fill_window": "Bars the FVG limit order stays open",
+    "max_swing_days": "Day-trade lookback: if the SMC true swing is older than this many days, the structure restarts from recent price. 0 = never (slide rules as written)",
     "stop_buffer_atr": "Extra stop room beyond the sweep extreme, × ATR(14); the target stays at RR × the un-buffered distance. The sweep low is itself liquidity that often gets tapped by a small wick",
     "rr": "Target as a multiple of risk",
     "spread": "Round-trip spread + commission per trade ($)",
@@ -78,7 +81,7 @@ def run(data: dict, p: Params, funnel: Counter | None = None) -> list[Trade]:
     atr14 = atr(df)
     # A sweep of internal equal lows usually breaks the latest internal low, so bias
     # must come from larger swings or every long sweep would flip it bearish.
-    st = make_structure(p.structure, df, p.bias_pivot, p.pool_age)
+    st = make_structure(p.structure, df, p.bias_pivot, p.pool_age, round(p.max_swing_days * BARS_PER_DAY[p.timeframe]))
     pools = StructureTracker(df, p.pool_pivot, p.pool_pivot, p.pool_age)
 
     trades: list[Trade] = []
