@@ -3,8 +3,14 @@
   "outputDirectory": "web/dist",
   "functions": {
     "api/index.py": {
-      "includeFiles": "{smc/**,build_data.py,data/xauusd_h1.csv,data/xauusd_m5.csv.gz,results/*_sweep.csv,results/*_cv.csv}"
+      "includeFiles": "{smc/**,build_data.py,data/xauusd_h1.csv,data/xauusd_m5.csv.gz,results/*_sweep.csv,results/*_cv.csv}",
+      "maxDuration": 60
     }
   },
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    }
+  ]
 }

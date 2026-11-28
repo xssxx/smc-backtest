@@ -4,3 +4,9 @@ data/*.parquet
 web/node_modules
 web/dist
 docs
+# serverless installs from requirements.txt; pyproject/uv.lock would pull pyarrow etc. into the function
+pyproject.toml
+uv.lock
+main.py
+viz
+results/*.log
