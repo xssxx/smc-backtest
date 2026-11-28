@@ -1,0 +1,94 @@
+# SMC System 2: Dual Timeframe Strategy (1 Hour + 5 Minutes)
+
+## Context
+This strategy implements a multi-timeframe Smart Money Concepts (SMC) approach using the 1-hour timeframe for bias and Point of Interest (POI) identification, and the 5-minute timeframe for precise entry confirmation.  
+It is designed for systematic coding and backtesting. The higher timeframe provides directional context and quality zones, while the lower timeframe filters for high-probability entries after liquidity is taken.  
+Ideal for reducing false signals compared to single-timeframe systems while maintaining clear, rule-based logic.
+
+## Rules
+
+### Timeframe Roles
+- Higher Timeframe (HTF): 1 Hour (H1) — Determines overall bias, identifies Fair Value Gaps (FVG) or Order Blocks as POIs, and defines Premium/Discount zones.
+- Lower Timeframe (LTF): 5 Minutes (M5) — Used only for confirmation and precise entry after price reaches the HTF POI.
+
+### Directional Bias (from 1H)
+- Bullish Bias: Last Break of Structure (BOS) on 1H is to the upside, or structure is making higher highs and higher lows.
+- Bearish Bias: Last BOS on 1H is to the downside, or structure is making lower highs and lower lows.
+- Only long trades allowed when 1H bias is bullish.
+- Only short trades allowed when 1H bias is bearish.
+
+### Premium / Discount Filter (from 1H)
+- Calculate the current 1H swing range (significant swing low to swing high).
+- 50% level = Equilibrium.
+- Discount Zone = below 50% (preferred for longs).
+- Premium Zone = above 50% (preferred for shorts).
+- Long setups: Only valid if the 1H FVG / POI is in Discount Zone.
+- Short setups: Only valid if the 1H FVG / POI is in Premium Zone.
+
+### Entry Requirements
+1. 1H must show a clear directional bias.
+2. A valid POI (preferably Fair Value Gap) must exist on 1H in the correct Premium/Discount zone.
+3. Price must approach or enter the 1H POI zone.
+4. On 5-minute chart: A Liquidity Sweep must occur.
+5. On 5-minute chart: A clear reversal signal must appear (e.g., bullish/bearish engulfing, or Change of Character / Market Structure Shift).
+6. Entry is taken on the 5-minute confirmation candle close or on a retest of a 5M FVG created after the reversal.
+
+### Risk Management Rules
+- Stop Loss: Placed beyond the 5-minute swing extreme created by the liquidity sweep or beyond the confirmation candle.
+- Take Profit: Minimum 1:2 Risk:Reward. Prefer targeting previous 1H swing high/low or opposing liquidity.
+- Risk only a fixed percentage of equity per trade (recommended 0.5–1%).
+- No trade if 1H and 5M structures conflict strongly.
+
+## Steps (Implementation Logic for Coding)
+
+### Step 1: Analyze 1-Hour Chart (Bias & POI)
+- Detect swing highs and swing lows on H1.
+- Identify the most recent Break of Structure (BOS).
+- Determine Bias (Long or Short).
+- Calculate current swing range and 50% equilibrium.
+- Detect Fair Value Gaps (or Order Blocks) on H1 that are located in the correct zone (Discount for longs, Premium for shorts).
+- Store the price boundaries of the selected POI (FVG high and low).
+
+### Step 2: Monitor Price Approach to POI
+- Continuously check if current price is approaching or has entered the stored 1H POI zone.
+- Only activate lower timeframe logic when price is near the POI.
+
+### Step 3: Switch to 5-Minute Chart for Confirmation
+- Once price is at/near the 1H POI:
+  - Scan 5M for a Liquidity Sweep (price takes out a recent 5M swing high or low and closes back).
+  - After the sweep, look for a Market Structure Shift (MSS) or Change of Character (CHoCH) on 5M in the direction of the 1H bias.
+  - Alternatively, accept a strong reversal candlestick pattern (engulfing, pin bar, etc.) as confirmation.
+
+### Step 4: Identify Entry Zone on 5M
+- After confirmation, identify any new Fair Value Gap created on the 5M in the direction of the trade.
+- Enter when price retraces into that 5M FVG, or enter on the close of the confirmation candle if no clear FVG is present.
+
+### Step 5: Execute Trade
+- Long Entry Conditions (all must be true):
+  - 1H Bias = Bullish
+  - 1H POI is in Discount Zone
+  - Price has reached the 1H POI
+  - 5M shows Liquidity Sweep + bullish reversal/MSS
+- Short Entry Conditions (all must be true):
+  - 1H Bias = Bearish
+  - 1H POI is in Premium Zone
+  - Price has reached the 1H POI
+  - 5M shows Liquidity Sweep + bearish reversal/MSS
+
+### Step 6: Manage Position
+- Set Stop Loss beyond the 5M sweep extreme.
+- Calculate Take Profit based on minimum 1:2 RR or next 1H structural target.
+- Monitor for opposite BOS on 1H — exit if structure flips against the position.
+
+### Step 7: Invalidation Rules
+- Cancel setup if price moves significantly away from the 1H POI without confirmation.
+- Cancel if 5M structure continues strongly against the expected direction.
+- Cancel if a new opposing BOS appears on 1H before entry.
+
+## Notes for Coders
+- Multi-timeframe data handling is required (request H1 and M5 data simultaneously).
+- Swing detection and FVG detection functions should be reusable across timeframes.
+- Use a state machine approach: states can be “Waiting for POI”, “POI Reached – Watching LTF”, “Confirmation Received – Entry Ready”, “In Trade”.
+- This system produces fewer but higher-quality signals than the single-timeframe version.
+- Best suited for instruments with clean structure (XAUUSD, major forex pairs, Nasdaq, etc.).
+- Always include spread and commission in backtests.

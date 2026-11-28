@@ -1,0 +1,91 @@
+# SMC System 1: Single Timeframe Strategy (1 Hour)
+
+## Context
+This strategy is designed for algorithmic implementation or systematic backtesting of a simplified Smart Money Concepts (SMC) approach using only the 1-hour timeframe.  
+It focuses on Liquidity Sweeps of Equal Highs/Lows followed by entry at a Fair Value Gap (FVG) that is correctly aligned with Premium/Discount zones.  
+The system is intentionally simple, high-repeatability, and suitable for coding in Pine Script, Python (backtesting frameworks), or other trading bots.  
+Primary goal: Capture moves after liquidity is taken, with directional filter based on the current swing structure.
+
+## Rules
+
+### Core Concepts
+- Timeframe: Only 1 Hour (H1).
+- Structure is defined by swing highs and swing lows.
+- Equal Highs = two or more swing highs at approximately the same price level (liquidity pool above).
+- Equal Lows = two or more swing lows at approximately the same price level (liquidity pool below).
+- Liquidity Sweep = price trades beyond the Equal Highs or Equal Lows and then closes back inside.
+- Fair Value Gap (FVG) = a 3-candle imbalance (bullish FVG or bearish FVG).
+- Premium Zone = price above the 50% level of the current swing range.
+- Discount Zone = price below the 50% level of the current swing range.
+
+### Directional Bias Rules
+- Bullish Bias: Most recent confirmed structure shows higher highs and higher lows, or last Break of Structure (BOS) was to the upside.
+- Bearish Bias: Most recent confirmed structure shows lower highs and lower lows, or last BOS was to the downside.
+- Only take long setups in Discount Zone when bias is bullish.
+- Only take short setups in Premium Zone when bias is bearish.
+- If no clear bias exists (ranging / choppy), do not take trades.
+
+### Entry Rules
+1. Identify Equal Highs or Equal Lows on the 1H chart.
+2. Wait for a clear Liquidity Sweep of those levels.
+3. After the sweep, identify a valid FVG in the direction of the expected move.
+4. The FVG must be located in the correct zone:
+   - For longs: FVG must be in Discount Zone.
+   - For shorts: FVG must be in Premium Zone.
+5. Enter on the retest of the FVG (price returning into the gap).
+6. If no Equal Highs/Lows exist before the FVG, the setup is invalid.
+
+### Risk Management Rules
+- Stop Loss: Place beyond the extreme of the liquidity sweep (or beyond the FVG extreme if tighter).
+- Take Profit: Minimum Risk:Reward of 1:2. Prefer targeting the opposite side of the current swing range or next liquidity pool.
+- Only one position per setup. No averaging down.
+- Maximum risk per trade should be defined by the coder (recommended 0.5–1% of equity).
+
+## Steps (Implementation Logic for Coding)
+
+### Step 1: Determine Current Bias
+- Detect recent swing highs and swing lows on 1H.
+- Identify the most recent Break of Structure (BOS).
+- If last BOS is bullish → Bias = Long.
+- If last BOS is bearish → Bias = Short.
+- Calculate the current swing range (from last significant swing low to swing high or vice versa).
+- Compute 50% equilibrium level of that range.
+- Mark Premium (above 50%) and Discount (below 50%).
+
+### Step 2: Detect Liquidity Pools
+- Scan for Equal Highs: two or more swing highs within a small price tolerance (e.g., 0.05–0.15% depending on instrument).
+- Scan for Equal Lows: two or more swing lows within the same tolerance.
+- Store the highest Equal High price and lowest Equal Low price.
+
+### Step 3: Detect Liquidity Sweep
+- For potential long setups: Check if price has traded below the Equal Lows and then closed back above them.
+- For potential short setups: Check if price has traded above the Equal Highs and then closed back below them.
+- Confirm the sweep candle has closed.
+
+### Step 4: Identify Valid Fair Value Gap
+- After a confirmed sweep, look for the most recent unfilled FVG in the direction of the bias.
+- Bullish FVG: Candle 1 high < Candle 3 low (classic 3-candle imbalance).
+- Bearish FVG: Candle 1 low > Candle 3 high.
+- Validate that the FVG is located in the correct Premium/Discount zone according to bias.
+
+### Step 5: Entry Trigger
+- Wait for price to retrace into the FVG zone.
+- Enter long when price enters a valid bullish FVG after Equal Lows sweep (and bias is long + in Discount).
+- Enter short when price enters a valid bearish FVG after Equal Highs sweep (and bias is short + in Premium).
+
+### Step 6: Position Management
+- Set Stop Loss beyond the sweep extreme.
+- Set Take Profit at minimum 1:2 RR, or at the opposite liquidity / swing target.
+- Close trade if opposite BOS occurs or if price invalidates the FVG significantly.
+
+### Step 7: Filtering & Invalidation
+- Reject any setup that does not have a prior Equal Highs/Lows liquidity pool.
+- Reject setups where FVG is on the wrong side of the 50% level.
+- Reject setups during unclear / ranging structure.
+
+## Notes for Coders
+- Use a swing detection algorithm (e.g., fractal-based or pivot-based with left/right bars).
+- FVG detection should ignore very small gaps (set minimum gap size filter).
+- This system works best on liquid instruments (major forex pairs, gold, indices).
+- Backtest with realistic spreads and slippage.
+- The system prioritizes quality over quantity — expect relatively low trade frequency.

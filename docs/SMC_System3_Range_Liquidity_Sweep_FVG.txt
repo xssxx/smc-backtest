@@ -1,0 +1,106 @@
+# SMC System 3: Range + Liquidity Sweep + FVG Strategy (1 Hour + 5 Minutes)
+
+## Context
+This strategy focuses on trading after a clear Liquidity Sweep out of a defined Trading Range on the 1-hour timeframe, followed by confirmation and entry on the 5-minute timeframe using Fair Value Gaps.  
+It is particularly effective in capturing continuation or reversal moves that occur after stop hunts / liquidity grabs at the extremes of a range.  
+Designed for clean algorithmic implementation and systematic backtesting. The logic prioritizes high-probability setups that occur after liquidity has been taken.
+
+## Rules
+
+### Timeframe Roles
+- Higher Timeframe (HTF): 1 Hour (H1) — Identifies the Trading Range and detects the Liquidity Sweep out of the range.
+- Lower Timeframe (LTF): 5 Minutes (M5) — Confirms the reversal or continuation after the sweep and provides the entry via Fair Value Gap (FVG).
+
+### Trading Range Definition (1H)
+- A Trading Range is formed by a clear swing high and swing low where price has been oscillating.
+- Upper boundary = recent significant swing high (or Equal Highs).
+- Lower boundary = recent significant swing low (or Equal Lows).
+- The range should be relatively well-defined (not expanding aggressively).
+
+### Liquidity Sweep Rules
+- Bullish Sweep: Price breaks below the lower boundary of the range (takes sell-side liquidity) and then closes back inside or above the range.
+- Bearish Sweep: Price breaks above the upper boundary of the range (takes buy-side liquidity) and then closes back inside or below the range.
+- The sweep must be decisive (wick or body beyond the boundary).
+
+### Directional Logic After Sweep
+- After a bullish sweep (liquidity taken below the range) → Look for long setups.
+- After a bearish sweep (liquidity taken above the range) → Look for short setups.
+- Confirmation of a Market Structure Shift (MSS) or Change of Character (CHoCH) on the 5-minute chart is required.
+
+### Entry Rules
+1. A clear Trading Range must exist on the 1H chart.
+2. A Liquidity Sweep of one side of the range must occur.
+3. On the 5-minute chart, a Market Structure Shift (MSS) or CHoCH must form in the expected direction.
+4. After the MSS/CHoCH, a Fair Value Gap (FVG) must appear on the 5-minute chart.
+5. Enter when price retraces into the newly formed 5M FVG.
+6. Prefer setups where the FVG is created with strong momentum after the structure shift.
+
+### Risk Management Rules
+- Stop Loss: Placed beyond the extreme of the liquidity sweep (the wick that took the liquidity).
+- Take Profit: Minimum 1:2 Risk:Reward. Common targets include the opposite side of the original range or the next external liquidity pool.
+- Risk a fixed small percentage of equity per trade.
+- Avoid trading if the range is too narrow (poor reward potential) or too wide (unclear structure).
+
+## Steps (Implementation Logic for Coding)
+
+### Step 1: Identify Trading Range on 1H
+- Detect recent swing high and swing low on the 1-hour chart.
+- Define Upper Range Boundary = Swing High (or highest of Equal Highs).
+- Define Lower Range Boundary = Swing Low (or lowest of Equal Lows).
+- Optionally calculate the midpoint (50%) of the range for additional context.
+- Confirm that price has been respecting these boundaries for a reasonable period (e.g., multiple touches or time spent inside).
+
+### Step 2: Detect Liquidity Sweep
+- Continuously monitor price relative to the range boundaries.
+- Bullish Sweep Trigger: Low of a candle < Lower Range Boundary AND Close of that candle > Lower Range Boundary (or subsequent candle closes back inside).
+- Bearish Sweep Trigger: High of a candle > Upper Range Boundary AND Close of that candle < Upper Range Boundary (or subsequent candle closes back inside).
+- Once a sweep is confirmed, lock the direction (Long after bullish sweep, Short after bearish sweep).
+
+### Step 3: Switch to 5-Minute Chart for Structure Confirmation
+- After a confirmed sweep on 1H:
+  - On 5M, look for a Market Structure Shift (MSS) or Change of Character (CHoCH) in the direction of the expected trade.
+  - For longs: 5M should break a recent 5M swing high after the sweep low.
+  - For shorts: 5M should break a recent 5M swing low after the sweep high.
+
+### Step 4: Identify Entry Fair Value Gap on 5M
+- After the 5M MSS/CHoCH is confirmed, scan for the most recent unfilled Fair Value Gap created in the trade direction.
+- Bullish FVG: 3-candle pattern where the low of candle 3 > high of candle 1.
+- Bearish FVG: 3-candle pattern where the high of candle 3 < low of candle 1.
+- Store the FVG zone (top and bottom prices).
+
+### Step 5: Entry Execution
+- Wait for price to retrace into the 5M FVG zone.
+- Enter long when:
+  - Bullish sweep of 1H range has occurred
+  - 5M shows bullish MSS/CHoCH
+  - Price enters a valid bullish 5M FVG
+- Enter short when:
+  - Bearish sweep of 1H range has occurred
+  - 5M shows bearish MSS/CHoCH
+  - Price enters a valid bearish 5M FVG
+
+### Step 6: Position Management
+- Place Stop Loss beyond the liquidity sweep extreme (the lowest low for longs, highest high for shorts).
+- Set Take Profit at a minimum 1:2 RR. Preferred targets:
+  - Opposite boundary of the original 1H range
+  - Next significant swing level or liquidity pool
+- Exit early if an opposing MSS occurs on the 5M or if 1H structure clearly invalidates the idea.
+
+### Step 7: Filtering & Invalidation
+- Ignore sweeps that do not close back inside/near the range (true breakouts may continue without retest).
+- Reject the setup if no clear MSS/CHoCH forms on 5M within a reasonable number of candles after the sweep.
+- Reject if the resulting FVG is too small or already heavily mitigated.
+- Avoid trading during major high-impact news if desired (optional filter).
+
+## Notes for Coders
+- Range detection can use pivot highs/lows or a more sophisticated range detection algorithm (e.g., based on consecutive swings).
+- Liquidity sweep detection requires checking both the wick extreme and the closing price.
+- Multi-timeframe synchronization is critical — ensure 5M data is only evaluated after a 1H sweep event is confirmed.
+- State machine recommendation:
+  - State 1: Identifying / Monitoring Range
+  - State 2: Sweep Detected – Waiting for LTF Confirmation
+  - State 3: MSS Confirmed – Waiting for FVG Retest
+  - State 4: In Trade
+- This system tends to produce strong directional moves after liquidity is taken, often resulting in favorable risk-reward.
+- Recommended instruments: Gold (XAUUSD), major forex pairs, and liquid indices.
+- Always backtest with realistic transaction costs.
