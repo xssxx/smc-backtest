@@ -5,6 +5,7 @@ import Icon from './components/Icon.vue'
 import OptimizerView from './components/OptimizerView.vue'
 import OverviewView from './components/OverviewView.vue'
 import ParamsForm from './components/ParamsForm.vue'
+import PracticeView from './components/PracticeView.vue'
 import SimulatorView from './components/SimulatorView.vue'
 import SweepView from './components/SweepView.vue'
 import TradeChart from './components/TradeChart.vue'
@@ -14,6 +15,7 @@ import TradesTable from './components/TradesTable.vue'
 const VIEWS = [
   { id: 'overview', label: 'Overview', icon: 'overview' },
   { id: 'trades', label: 'Trades', icon: 'trades' },
+  { id: 'practice', label: 'Practice', icon: 'target' },
   { id: 'sweep', label: 'Parameter sweep', icon: 'sweep' },
   { id: 'optimizer', label: 'Optimizer', icon: 'optimizer' },
   { id: 'simulator', label: 'Money simulator', icon: 'simulator' },
@@ -195,6 +197,12 @@ onMounted(async () => {
             <TradesTable :trades="result.trades" :selected="selected" @select="selected = $event" />
           </div>
           <p v-else class="muted">{{ result ? 'No trades with these parameters.' : 'Running backtest…' }}</p>
+        </template>
+
+        <template v-else-if="view === 'practice'">
+          <PracticeView v-if="result?.trades.length" :key="systemId" :trades="result.trades"
+                        :default-tf="result.params.timeframe ?? system?.chart_tf" :rr="result.params.rr" />
+          <p v-else class="muted">{{ result ? 'No trades to sample from with these parameters.' : 'Running backtest…' }}</p>
         </template>
 
         <template v-else-if="view === 'sweep'">
