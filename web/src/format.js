@@ -1,0 +1,6 @@
+export const pct = (x, digits = 1) => (x == null ? '—' : `${(x * 100).toFixed(digits)}%`)
+export const signed = (x, digits = 2) => (x == null ? '—' : `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(digits)}`)
+export const num = (x, digits = 2) => (x == null ? '—' : x.toFixed(digits))
+export const toUnix = (iso) => Math.floor(Date.parse(iso) / 1000)
+export const dateTime = (iso) => iso.slice(0, 16).replace('T', ' ')
+export const tone = (x) => (x > 0 ? 'pos' : x < 0 ? 'neg' : '')
