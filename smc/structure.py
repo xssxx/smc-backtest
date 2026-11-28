@@ -108,11 +108,12 @@ class SmcStructure:
     Call update(i) once per closed bar, in order; no lookahead.
     """
 
-    def __init__(self, df, warmup: int = 24, idm_mode: str = "first"):
+    def __init__(self, df, warmup: int = 24, idm_mode: str = "first", max_age: int = 0):
         # idm_mode "first": IDM stays the first pullback after the BOS (rule 4 as written). In strong trends that
         # pullback is never swept, so the structure grows to a much higher scale.
         # "latest": each new unconfirmed leg extreme re-anchors the IDM to the next pullback, keeping the scale local.
         self.idm_mode = idm_mode
+        self.max_age = max_age  # bars; 0 = a true swing never expires
         self.high = np.asarray(df["high"])
         self.low = np.asarray(df["low"])
         self.close = np.asarray(df["close"])
@@ -155,6 +156,9 @@ class SmcStructure:
     def update(self, i: int) -> int:
         """Returns +1/-1 on a bullish/bearish BOS or CHoCH at bar i, else 0."""
         h, l, c = self.high, self.low, self.close
+        # Intraday use: a structure anchored on a swing older than max_age is stale, so start over from recent bars.
+        if self.bias and self.max_age and i - self.swing.idx > self.max_age:
+            self.bias, self.swing, self.leg = 0, None, None
         if self.bias == 0:
             if i < self.warmup:
                 return 0
@@ -217,8 +221,8 @@ class SmcStructure:
                 "event": dict(self.last_event) if self.last_event else None, "idm_mode": self.idm_mode}
 
 
-def make_structure(kind: str, df, pivot: int, max_age: int = 200):
+def make_structure(kind: str, df, pivot: int, max_age: int = 200, swing_age: int = 0):
     """'smc' (slide rules, first IDM), 'smc_fast' (IDM re-anchors) or 'pivot' (n-bar pivots)."""
     if kind == "pivot":
         return StructureTracker(df, pivot, pivot, max_age)
-    return SmcStructure(df, idm_mode="latest" if kind == "smc_fast" else "first")
+    return SmcStructure(df, idm_mode="latest" if kind == "smc_fast" else "first", max_age=swing_age)
