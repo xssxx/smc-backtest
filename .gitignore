@@ -237,3 +237,6 @@ web/node_modules/
 web/dist/
 .claude/
 desktop.ini
+
+.vercel
+.env*
