@@ -1,6 +1,6 @@
-from smc import system1, system2
+from smc import system1, system2, system3
 
-SYSTEMS = {"system1": system1, "system2": system2}
+SYSTEMS = {"system1": system1, "system2": system2, "system3": system3}
 
 
 def params_from(module, values: dict):
